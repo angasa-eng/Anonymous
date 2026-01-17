@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SECURITY BREACH</title>
+<style>
+  body {
+    margin: 0;
+    background: black;
+    color: #00ff00;
+    font-family: monospace;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .screen {
+    padding: 20px;
+  }
+  .red { color: red; }
+  .blink { animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .bar {
+    width: 100%;
+    background: #222;
+    margin-top: 10px;
+  }
+  .progress {
+    width: 0%;
+    height: 20px;
+    background: red;
+  }
+</style>
+</head>
+<body>
+
+<div class="screen" id="screen">
+  <h1 class="red blink">⚠ CRITICAL SECURITY BREACH ⚠</h1>
+  <p id="terminal"></p>
+  <div class="bar">
+    <div class="progress" id="progress"></div>
+  </div>
+  <p class="red" id="countdown"></p>
+  <p><i>Tap anywhere to respond…</i></p>
+</div>
+
+<!-- SOUNDS -->
+<audio id="siren" loop>
+  <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg">
+</audio>
+
+<audio id="beep">
+  <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg">
+</audio>
+
+<script>
+let started = false;
+let lines = [
+  "Initializing breach protocol...",
+  "Bypassing firewall...",
+  "Accessing system files...",
+  "Extracting contacts...",
+  "Uploading data to remote server...",
+  "Injecting shutdown command..."
+];
+
+let lineIndex = 0;
+let charIndex = 0;
+let progress = 0;
+let time = 10;
+
+const terminal = document.getElementById("terminal");
+const bar = document.getElementById("progress");
+const countdown = document.getElementById("countdown");
+const siren = document.getElementById("siren");
+const beep = document.getElementById("beep");
+
+function vibrate() {
+  if (navigator.vibrate) navigator.vibrate([200,100,200]);
+}
+
+function startPrank() {
+  if (started) return;
+  started = true;
+
+  document.documentElement.requestFullscreen?.();
+  siren.play().catch(()=>{});
+  typeLine();
+  startCountdown();
+}
+
+function typeLine() {
+  if (lineIndex >= lines.length) return;
+
+  if (charIndex < lines[lineIndex].length) {
+    terminal.innerHTML += lines[lineIndex].charAt(charIndex);
+    charIndex++;
+    beep.play().catch(()=>{});
+    setTimeout(typeLine, 50);
+  } else {
+    terminal.innerHTML += "<br>";
+    charIndex = 0;
+    lineIndex++;
+    progress += 15;
+    bar.style.width = progress + "%";
+    vibrate();
+    setTimeout(typeLine, 400);
+  }
+}
+
+function startCountdown() {
+  countdown.textContent = "FORCED SHUTDOWN IN: " + time;
+  const timer = setInterval(() => {
+    time--;
+    countdown.textContent = "FORCED SHUTDOWN IN: " + time;
+    vibrate();
+
+    if (time === 0) {
+      clearInterval(timer);
+      siren.pause();
+      document.body.innerHTML = `
+        <div class="screen">
+          <h1 style="color:lime;">😂 PRANK 😂</h1>
+          <p>No phone. No PC. No hacking.</p>
+          <p>You panicked successfully 😎</p>
+        </div>
+      `;
+    }
+  }, 1000);
+}
+
+document.body.addEventListener("click", startPrank);
+</script>
+
+</body>
+</html>
